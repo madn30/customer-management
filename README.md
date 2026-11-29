@@ -177,7 +177,8 @@ column headers (`aria-sort`). The brand, navigation and breadcrumb are always sh
 small screens and as a sidebar from 1024 px.
 
 ### Server (`server/src`)
-Express 5 with a folder per feature: routes (HTTP only), schema (Zod), service (rules, no HTTP).
+Express 5 with a folder per feature: routes (HTTP only), schema (Zod), service (the rules; it throws an `HttpError`
+with the status for "not found" and "email taken", and the one error handler answers it).
 Every body, id and query string is parsed with Zod. `id` and `createdAt` are set by the server and rejected if the
 client sends them. Emails are unique without regard to case. One error handler answers with a generic message.
 
