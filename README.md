@@ -90,7 +90,7 @@ Customer data flows through
 app/
   core/layout/                   global loading bar and error banner, one folder per component
   core/interceptors/             loading interceptor for the global loading bar
-  core/services/                 global loading state
+  core/services/                 global loading state; query-engine.ts keeps a list's query in the URL and loads it
   core/errors/                   HTTP error message mapping
   shared/components/sidebar/     main navigation
   shared/components/topbar/      breadcrumb
@@ -108,11 +108,11 @@ app/
     components/customers-table/  the table (two-line rows on phones)
     components/customer-form/    add and edit, one typed reactive form in the shared modal
     services/
-      customers.state.ts         signals for the list, search term, status filter and sort
+      customers.state.ts         signals computed from the query engine, and the actions
       customers.proxy.ts         calls HttpClient
       customers.config.ts        sortable columns, labels, messages, limits and debounce time
       customers.model.ts         every type: the API types and the UI types
-      customers.functions.ts     pure functions for sorting, view selection and validation messages
+      customers.functions.ts     pure functions: reading the URL's query, sorting, view selection, validation messages
     customers.routes.ts
 ```
 
@@ -142,18 +142,28 @@ paints them as a CSS mask so they take the surrounding text colour. There is no 
 
 ### Customers available at startup
 `CustomersState` is provided at the customers route, the only screen that uses it.
-The customer page is the default route and calls `list()` in `ngOnInit`, which sends the first list request.
+The customer page is the default route. Creating its state starts the query engine, which reads the URL and sends
+the first list request.
 The shell renders while the request runs.
+
+### The list's query lives in the URL
+Search, status tab and sort are query parameters: `/customers?q=levi&status=active&sort=name&order=asc`.
+One file handles this, `core/services/query-engine.ts`: it listens to the URL, turns the parameters into a typed
+query with a parse function, loads the list with a load function, cancels a request that a newer one replaces, and
+exposes the query, the result and the error as signals. The customers state gives it those two functions
+(`toListParams` and the proxy's `list`) and only changes the URL when the user searches, picks a tab or sorts.
+A refresh, a shared link and the back button therefore show the same list, and a hand-edited link with unknown
+values falls back to the defaults.
 
 ### "Searching should feel responsive and should not unnecessarily overload the API"
 The debounce is `shared/directives/debounce.directive.ts`, used by the search field; the rest is in
-`features/customers/services/customers.state.ts`:
+`core/services/query-engine.ts` and `features/customers/services/customers.state.ts`:
 
 1. **Debounce 300 ms.** The search term changes only after the user pauses. Typing "hamilton" sends one request, not eight.
-2. **Trim and skip unchanged terms.** `search()` compares the trimmed term with the previous one. Adding a space,
-   or typing a letter and deleting it within the pause, sends nothing.
-3. **Cancel the stale request.** `list()` unsubscribes from the previous HTTP request, which aborts it, so
-   an old slow response can never overwrite newer results.
+2. **Trim and skip unchanged terms.** The trimmed term goes into the URL, and the router ignores a navigation to the
+   URL it is already on. Adding a space, or typing a letter and deleting it within the pause, sends nothing.
+3. **Cancel the stale request.** The query engine switches to the newest request (`switchMap`), which aborts the
+   previous one, so an old slow response can never overwrite newer results.
 4. **Keep the current rows on screen while the next result loads.** The only loading indicator is the thin global
    loading bar at the top, so nothing flashes on every keystroke.
 5. The first load, sort changes and status tabs are not debounced: they are single deliberate actions.

@@ -42,4 +42,6 @@ The author may be asked to explain or modify any part of the code in a discussio
 - The values of `status`. Taken from the design canvas: `active`, `pending` and `inactive`.
 - Which fields are searched and which are sortable. Assumed: search in name and email; sort by name, email, status and creation date.
 - Filtering by status is not in the assignment. It is built because the design canvas has it.
+- The search text, the status tab and the sort are kept in the URL (`?q=&status=&sort=&order=`), so a refresh or a
+  shared link shows the same list (owner's decision).
 - Deleting customers is not required and is not built.

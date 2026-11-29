@@ -28,7 +28,7 @@ src/app/
   core/layout/loading-bar/   the global loading bar
   core/layout/error-banner/   the global error message with "Try again"
   core/interceptors/          loading interceptor counts HTTP requests in flight
-  core/services/              LoadingService
+  core/services/              LoadingService; query-engine.ts keeps a list's query in the URL and loads it
   core/errors/                map HTTP errors to display messages
   shared/components/icon/     shows an icon by name from the static files in `client/public/icons/`; the names are listed in `icon-names.ts`
   shared/components/button/   the one button: text, optional icon, variant, always a native `<button>`
@@ -46,7 +46,7 @@ src/app/
     components/customer-form/    the add and edit form, shown in the shared modal
     services/                 everything of the feature that is not a component:
       customers.proxy.ts        HTTP
-      customers.state.ts        signals and the list request
+      customers.state.ts        signals computed from the query engine, and the actions
       customers.config.ts       sortable columns and feature constants
       customers.model.ts        every type: the API types and the UI types; no values
       customers.functions.ts    pure functions
@@ -67,17 +67,31 @@ from `SORT_COLUMNS` in `customers.config.ts`.
 
 The loading interceptor counts requests in flight and drives the loading bar.
 The customer page displays `CustomersState.listError` in the banner. “Try again” calls `list()`. Dismissing the
-banner or receiving a successful list response clears the signal. Save failures appear in the customer form: a taken
+banner (`dismissError()`) or receiving a successful list response clears it. Save failures appear in the customer form: a taken
 email (409) on the email field, anything else as the same global message from `core/errors/`.
 
 The flow is component → state → proxy → API.
-The search is debounced in the view: `appDebounce` on the search field's `<input>` reports the typed text after
-300 ms without typing, and only then does `CustomersState.term` change. In `customers.state.ts` the `searchTerm`
-computed trims the term, and `search()` sends a request only when that trimmed term changed.
+The URL holds the list's query: `?q=levi&status=active&sort=name&order=asc`. A missing parameter means the default
+(no search, "All", newest first). One file does the work for any screen like this: `core/services/query-engine.ts`.
+`queryEngine(parse, load)` is given two functions and
 
-Nothing loads by itself. `CustomersState.list()` is the one method that requests the list: the customer page calls it in
-`ngOnInit`, and `search()`, `filterBy()`, `sortBy()` and a successful `save()` call it after changing the state. It
-unsubscribes from the previous request first, which cancels it, so an old response cannot replace a newer one.
+1. listens to the URL's query parameters and turns them into a typed query with `parse`,
+2. calls `load` with that query, cancels the previous request when a newer one starts (`switchMap`), and keeps the
+   last result on screen while the next one loads,
+3. exposes `query`, `result` and `error` as signals, `set()` to change query parameters, and `reload()`.
+
+`CustomersState` creates the engine with `toListParams` (which accepts only known statuses, sort fields and orders,
+and trims and caps the search text; anything else falls back to the default) and with the proxy's `list()`. Its
+signals are computed from the engine, and `search()`, `filterBy()` and `sortBy()` only call `set()`. So the first
+request, a refresh, a shared link, the back button and "Try again" all take the same path: URL → parse → load.
+The list is requested when the state is created, which is when the customer page is.
+
+The search is debounced in the view: `appDebounce` on the search field's `<input>` reports the typed text after
+300 ms without typing, and only then does the state put it in the URL. The trimmed text goes into the URL, and the
+router ignores a navigation to the URL it is already on, so an unchanged search, or a click on the selected tab,
+sends nothing. The search box keeps the text exactly as typed (`term` is a `linkedSignal`): it is replaced by the
+URL's term only when the two mean a different search, for example after the back button. A search replaces the
+current history entry; a tab or sort change adds one.
 
 `CustomersState` is provided at the customers route (`customers.routes.ts`), because only that screen uses it.
 The customer page is the default route, so the list is requested when the application starts. Global tokens and shared classes are in `src/styles.scss`; mixins are in `src/styles/_abstracts.scss`.
