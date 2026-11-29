@@ -1,0 +1,38 @@
+:host {
+  display: contents;
+}
+
+.loading-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2;
+  block-size: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.loading-bar__fill {
+  display: block;
+  inline-size: 40%;
+  block-size: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  animation: loading-bar-slide 1s ease-in-out infinite;
+}
+
+@keyframes loading-bar-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-bar__fill {
+    inline-size: 100%;
+    animation: none;
+  }
+}
