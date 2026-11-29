@@ -1,8 +1,9 @@
 import { Router } from 'express';
 
-import { sendFailure, sendInvalid } from '../shared/http-responses.ts';
+import { HttpError } from '../shared/http-error.ts';
+import { sendInvalid } from '../shared/http-responses.ts';
 import { customerIdSchema, customerInputSchema, listCustomersQuerySchema } from './customers.schema.ts';
-import { CUSTOMER_NOT_FOUND, type CustomersService } from './customers.service.ts';
+import type { CustomersService } from './customers.service.ts';
 
 export function createCustomersRouter(customers: CustomersService): Router {
   const router = Router();
@@ -24,20 +25,13 @@ export function createCustomersRouter(customers: CustomersService): Router {
       return;
     }
 
-    const result = customers.create(body.data);
-    if (!result.ok) {
-      sendFailure(res, result);
-      return;
-    }
-
-    res.status(201).json(result.value);
+    res.status(201).json(customers.create(body.data));
   });
 
   router.put('/:id', (req, res) => {
     const id = customerIdSchema.safeParse(req.params.id);
     if (!id.success) {
-      sendFailure(res, CUSTOMER_NOT_FOUND);
-      return;
+      throw new HttpError(404);
     }
 
     const body = customerInputSchema.safeParse(req.body);
@@ -46,13 +40,7 @@ export function createCustomersRouter(customers: CustomersService): Router {
       return;
     }
 
-    const result = customers.update(id.data, body.data);
-    if (!result.ok) {
-      sendFailure(res, result);
-      return;
-    }
-
-    res.json(result.value);
+    res.json(customers.update(id.data, body.data));
   });
 
   return router;
