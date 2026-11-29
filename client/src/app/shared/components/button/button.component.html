@@ -1,0 +1,12 @@
+<button
+  class="button"
+  [class.button--primary]="variant() === 'primary'"
+  [class.button--icon-only-on-mobile]="iconOnlyOnMobile()"
+  [attr.type]="type()"
+  [disabled]="disabled()"
+>
+  @if (icon(); as name) {
+    <app-icon [name]="name" />
+  }
+  <span class="button__text">{{ text() }}</span>
+</button>
