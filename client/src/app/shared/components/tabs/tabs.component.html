@@ -1,0 +1,18 @@
+<div class="tabs" role="group" [attr.aria-label]="label()">
+  @for (tab of tabs(); track tab.value) {
+    <button
+      class="tab"
+      type="button"
+      [class.tab--selected]="tab.selected"
+      [attr.aria-pressed]="tab.selected"
+      (click)="selectTab.emit(tab.value)"
+    >
+      {{ tab.label }}
+      @if (tab.count !== undefined) {
+        <span class="tab__count">{{ tab.count }}</span>
+      } @else {
+        <span class="tab__count tab__count--loading" aria-hidden="true"></span>
+      }
+    </button>
+  }
+</div>

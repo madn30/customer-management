@@ -1,0 +1,108 @@
+@use 'abstracts' as *;
+
+$fade: 3rem;
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.tabs {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  padding: 2px $fade 2px 2px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - #{$fade}), transparent);
+
+  @include up(md) {
+    gap: var(--space-lg);
+    overflow-x: visible;
+    padding: 0;
+    border-block-end: 1px solid var(--color-line);
+    mask-image: none;
+  }
+}
+
+.tab {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: var(--space-sm);
+  min-block-size: var(--control-height);
+  padding-inline: var(--control-padding);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+
+  @include up(md) {
+    min-block-size: 2.5rem;
+    margin-block-end: -1px;
+    padding-inline: 0;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    border-radius: 0;
+    background: none;
+    color: var(--color-muted);
+    font-size: var(--font-size-md);
+  }
+}
+
+.tab__count {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+
+  @include up(md) {
+    padding: 1px var(--space-sm);
+    border-radius: var(--radius-pill);
+    background: var(--color-line-soft);
+    color: var(--color-muted);
+  }
+}
+
+.tab--selected {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-on-primary);
+  font-weight: 600;
+
+  @include up(md) {
+    background: none;
+    color: var(--color-ink);
+
+    .tab__count {
+      background: var(--color-ink);
+      color: var(--color-on-primary);
+    }
+  }
+}
+
+.tab .tab__count--loading {
+  display: inline-grid;
+  inline-size: 1.25rem;
+  block-size: 0.75rem;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  color: inherit;
+  opacity: 0.2;
+  vertical-align: middle;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: tab-count-pulse 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes tab-count-pulse {
+  50% {
+    opacity: 0.08;
+  }
+}
