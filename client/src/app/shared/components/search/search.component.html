@@ -1,0 +1,13 @@
+<label class="search">
+  <app-icon class="search__icon" name="search" />
+  <span class="visually-hidden">{{ label() }}</span>
+  <input
+    class="search__input"
+    type="search"
+    [placeholder]="placeholder()"
+    [attr.maxlength]="maxLength()"
+    [value]="value()"
+    [appDebounce]="debounceMs()"
+    (debounced)="value.set($event)"
+  />
+</label>
