@@ -1,26 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Failure, Result } from '../shared/result.ts';
+import { HttpError } from '../shared/http-error.ts';
 import type { Customer, CustomerInput, CustomerList, ListCustomersQuery } from './customers.schema.ts';
 import { SEED_CUSTOMERS } from './customers.seed.ts';
 
 export interface CustomersService {
   list(query: ListCustomersQuery): CustomerList;
-  create(input: CustomerInput): Result<Customer>;
-  update(id: string, input: CustomerInput): Result<Customer>;
+  create(input: CustomerInput): Customer;
+  update(id: string, input: CustomerInput): Customer;
 }
-
-export const CUSTOMER_NOT_FOUND: Failure = {
-  ok: false,
-  reason: 'not_found',
-  message: 'Customer not found',
-};
-
-const EMAIL_TAKEN: Failure = {
-  ok: false,
-  reason: 'conflict',
-  message: 'A customer with this email already exists',
-};
 
 export function createCustomersService(seed: readonly Customer[] = SEED_CUSTOMERS): CustomersService {
   const customers = seed.map((customer) => ({ ...customer }));
@@ -50,7 +38,7 @@ export function createCustomersService(seed: readonly Customer[] = SEED_CUSTOMER
 
     create(input) {
       if (emailTaken(input.email)) {
-        return EMAIL_TAKEN;
+        throw new HttpError(409);
       }
 
       const customer: Customer = {
@@ -59,7 +47,7 @@ export function createCustomersService(seed: readonly Customer[] = SEED_CUSTOMER
         createdAt: new Date().toISOString(),
       };
       customers.push(customer);
-      return { ok: true, value: customer };
+      return customer;
     },
 
     update(id, input) {
@@ -67,15 +55,15 @@ export function createCustomersService(seed: readonly Customer[] = SEED_CUSTOMER
       const existing = customers[index];
 
       if (existing === undefined) {
-        return CUSTOMER_NOT_FOUND;
+        throw new HttpError(404);
       }
       if (emailTaken(input.email, id)) {
-        return EMAIL_TAKEN;
+        throw new HttpError(409);
       }
 
       const updated: Customer = { ...existing, ...input };
       customers[index] = updated;
-      return { ok: true, value: updated };
+      return updated;
     },
   };
 }
