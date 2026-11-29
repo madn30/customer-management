@@ -1,0 +1,7 @@
+:host {
+  display: inline-grid;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  mask: var(--icon-url) center / contain no-repeat;
+}
