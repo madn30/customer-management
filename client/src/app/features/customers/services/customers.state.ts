@@ -12,19 +12,19 @@ import { CustomersProxy } from './customers.proxy';
 @Injectable()
 export class CustomersState {
   private proxy = inject(CustomersProxy);
-  private engine = queryEngine(toListParams, (params) => this.proxy.list(toCustomersQuery(params)));
+  private queryEngine = queryEngine(toListParams, (params) => this.proxy.list(toCustomersQuery(params)));
 
   term = linkedSignal<string, string>({
-    source: () => this.engine.query().term,
+    source: () => this.queryEngine.query().term,
     computation: (urlTerm, typed) => (typed?.value.trim() === urlTerm ? typed.value : urlTerm),
   });
-  statusFilter = computed(() => this.engine.query().statusFilter);
-  sort = computed(() => this.engine.query().sort);
-  customers = computed(() => this.engine.result()?.items ?? []);
-  counts = computed(() => this.engine.result()?.counts);
-  view = computed(() => toListView(this.engine.result()));
+  statusFilter = computed(() => this.queryEngine.query().statusFilter);
+  sort = computed(() => this.queryEngine.query().sort);
+  customers = computed(() => this.queryEngine.result()?.items ?? []);
+  counts = computed(() => this.queryEngine.result()?.counts);
+  view = computed(() => toListView(this.queryEngine.result()));
   listError = computed(() => {
-    const error = this.engine.error();
+    const error = this.queryEngine.error();
     if (error === undefined) {
       return null;
     }
@@ -32,25 +32,25 @@ export class CustomersState {
   });
 
   list(): void {
-    this.engine.reload();
+    this.queryEngine.reload();
   }
 
   dismissError(): void {
-    this.engine.error.set(undefined);
+    this.queryEngine.error.set(undefined);
   }
 
   search(term: string): void {
     this.term.set(term);
-    this.engine.set({ [QUERY_PARAMS.term]: term.trim() || null }, true);
+    this.queryEngine.set({ [QUERY_PARAMS.term]: term.trim() || null }, true);
   }
 
   filterBy(statusFilter: StatusFilter): void {
-    this.engine.set({ [QUERY_PARAMS.status]: statusFilter === 'all' ? null : statusFilter });
+    this.queryEngine.set({ [QUERY_PARAMS.status]: statusFilter === 'all' ? null : statusFilter });
   }
 
   sortBy(field: CustomerSortField): void {
     const sort = nextSort(this.sort(), field);
-    this.engine.set({ [QUERY_PARAMS.sort]: sort.field, [QUERY_PARAMS.order]: sort.order });
+    this.queryEngine.set({ [QUERY_PARAMS.sort]: sort.field, [QUERY_PARAMS.order]: sort.order });
   }
 
   async save(input: CustomerInput, id?: string): Promise<SaveResult> {
