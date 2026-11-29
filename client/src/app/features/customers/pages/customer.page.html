@@ -1,0 +1,33 @@
+<section class="customer-page">
+  <header class="customer-page__header">
+    <h1 class="visually-hidden">Customers</h1>
+    <app-button
+      text="New customer"
+      icon="plus"
+      variant="primary"
+      [iconOnlyOnMobile]="true"
+      (click)="customerFormModal.set({})"
+    />
+  </header>
+
+  <app-tabs label="Filter by status" [tabs]="tabs()" (selectTab)="state.filterBy($event)" />
+
+  <div class="customer-page__toolbar">
+    <app-search
+      label="Search customers"
+      placeholder="Search name or email…"
+      [maxLength]="searchMaxLength"
+      [debounceMs]="searchDebounceMs"
+      [value]="state.term()"
+      (valueChange)="state.search($event)"
+    />
+  </div>
+
+  <app-customers-list (add)="customerFormModal.set({})" (edit)="customerFormModal.set({ customer: $event })" />
+</section>
+
+<app-error-banner [message]="state.listError()" (retry)="state.list()" (dismiss)="state.listError.set(null)" />
+
+@if (customerFormModal(); as modal) {
+  <app-customer-form [customer]="modal.customer" (closed)="customerFormModal.set(null)" />
+}
