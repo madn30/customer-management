@@ -101,10 +101,11 @@ must be erasable TypeScript. The server has no test files.
 | `src/index.ts` | reads the environment and listens |
 | `src/env.ts` | Zod schema for environment variables (`PORT`, default 3000) |
 | `src/app.ts` | `createApp()` builds the Express app: 64 KB JSON body limit, feature routers under `/api`, error handler last |
-| `src/shared/error-handler.ts` | the one error middleware: client errors keep their status, anything else is logged and answered with 500, never with internal details |
+| `src/shared/error-handler.ts` | the one error middleware: an `HttpError` or another client error keeps its status, anything else is logged and answered with 500, never with internal details |
 | `src/health/health.routes.ts` | the health feature router |
 | `src/customers/` | routes, Zod schemas, service with the in-memory store, seed data |
-| `src/shared/result.ts`, `src/shared/http-responses.ts` | the `Result` type services return, and its one mapping to HTTP statuses |
+| `src/shared/http-error.ts` | `HttpError`: what a service throws for an expected failure, with the HTTP status (404, 409) |
+| `src/shared/http-responses.ts` | the 400 answer for a failed Zod parse, with the field errors |
 Endpoints today: `GET /api/health`, `GET /api/customers?q=&status=&sort=&order=` (returns `items`, `counts` per status
 for the current search, and `total`), `POST /api/customers`,
 `PUT /api/customers/:id`. Customers live in memory and reset when the server restarts.
