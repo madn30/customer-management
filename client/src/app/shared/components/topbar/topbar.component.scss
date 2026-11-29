@@ -1,0 +1,27 @@
+@use 'abstracts' as *;
+
+:host {
+  display: grid;
+  align-items: center;
+  min-block-size: 3.5rem;
+  padding-inline: var(--space-md);
+  border-block-end: 1px solid var(--color-line);
+
+  @include up(md) {
+    padding-inline: var(--space-xl);
+  }
+}
+
+.topbar__breadcrumb {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: var(--space-sm);
+  color: var(--color-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.topbar__current {
+  color: var(--color-ink);
+  font-weight: 500;
+}
