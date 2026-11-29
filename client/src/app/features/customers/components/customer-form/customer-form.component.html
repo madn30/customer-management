@@ -1,0 +1,67 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <app-modal #modal [heading]="heading()" [busy]="saving()" (closed)="closed.emit()">
+    <div class="customer-form__section">
+      <div class="field">
+        <label class="field__label" for="customer-name">
+          Full name <span class="field__required" aria-hidden="true">*</span>
+        </label>
+        <input
+          #nameInput
+          id="customer-name"
+          class="field__input"
+          type="text"
+          formControlName="name"
+          autocomplete="name"
+          autofocus
+          aria-required="true"
+          [attr.maxlength]="nameMaxLength"
+          [attr.aria-invalid]="errorMessage(form.controls.name) !== null"
+          [attr.aria-describedby]="errorMessage(form.controls.name) ? 'customer-name-error' : null"
+        />
+        @if (errorMessage(form.controls.name); as error) {
+          <span id="customer-name-error" class="field__error">{{ error }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="customer-email">
+          Email address <span class="field__required" aria-hidden="true">*</span>
+        </label>
+        <input
+          #emailInput
+          id="customer-email"
+          class="field__input"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          aria-required="true"
+          [attr.maxlength]="emailMaxLength"
+          [attr.aria-invalid]="errorMessage(form.controls.email) !== null"
+          [attr.aria-describedby]="errorMessage(form.controls.email) ? 'customer-email-error' : null"
+        />
+        @if (errorMessage(form.controls.email); as error) {
+          <span id="customer-email-error" class="field__error">{{ error }}</span>
+        }
+      </div>
+    </div>
+
+    <fieldset class="customer-form__section customer-form__choices">
+      <legend class="customer-form__section-title">Account status</legend>
+      @for (option of statusOptions; track option.value) {
+        <label class="choice" [class.choice--selected]="form.controls.status.value === option.value">
+          <input class="choice__input" type="radio" formControlName="status" [value]="option.value" />
+          <span class="choice__label">{{ option.label }}</span>
+        </label>
+      }
+    </fieldset>
+
+    @if (submitError(); as message) {
+      <p class="field__error" role="alert">{{ message }}</p>
+    }
+
+    <ng-container ngProjectAs="[modalFooter]">
+      <app-button text="Cancel" [disabled]="saving()" (mousedown)="$event.preventDefault()" (click)="modal.close()" />
+      <app-button variant="primary" type="submit" [text]="saving() ? 'Saving…' : saveLabel()" [disabled]="saving()" />
+    </ng-container>
+  </app-modal>
+</form>
