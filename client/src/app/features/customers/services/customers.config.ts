@@ -1,4 +1,4 @@
-import { CustomerSort, CustomerStatus, SortColumn, StatusFilter, StatusOption } from './customers.model';
+import { CustomerSort, CustomerStatus, SortColumn, SortOrder, StatusFilter, StatusOption } from './customers.model';
 
 export const SEARCH_DEBOUNCE_MS = 300;
 export const SEARCH_MAX_LENGTH = 100;
@@ -6,7 +6,11 @@ export const NAME_MAX_LENGTH = 100;
 export const EMAIL_MAX_LENGTH = 254;
 export const EMAIL_PATTERN = /^(?!\.)(?!.*\.\.)([a-z0-9_'+\-.]*)[a-z0-9_+-]@([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/i;
 
+export const QUERY_PARAMS = { term: 'q', status: 'status', sort: 'sort', order: 'order' } as const;
+
 export const DEFAULT_SORT: CustomerSort = { field: 'createdAt', order: 'desc' };
+
+export const SORT_ORDERS: readonly SortOrder[] = ['asc', 'desc'];
 
 export const SORT_COLUMNS: readonly SortColumn[] = [
   { field: 'name', header: 'Customer' },

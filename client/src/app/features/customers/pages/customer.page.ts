@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
 import { ErrorBannerComponent } from '../../../core/layout/error-banner/error-banner.component';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
@@ -25,15 +25,11 @@ import { CustomersState } from '../services/customers.state';
   styleUrl: './customer.page.scss',
   templateUrl: './customer.page.html',
 })
-export class CustomerPage implements OnInit {
+export class CustomerPage {
   protected state = inject(CustomersState);
   protected searchMaxLength = SEARCH_MAX_LENGTH;
   protected searchDebounceMs = SEARCH_DEBOUNCE_MS;
   protected customerFormModal = signal<CustomerFormModalState | null>(null);
 
   protected tabs = computed(() => toFilterTabs(this.state.counts(), this.state.statusFilter()));
-
-  ngOnInit(): void {
-    this.state.list();
-  }
 }

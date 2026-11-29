@@ -48,6 +48,12 @@ export interface StatusOption {
 
 export type StatusFilter = 'all' | CustomerStatus;
 
+export interface ListParams {
+  term: string;
+  statusFilter: StatusFilter;
+  sort: CustomerSort;
+}
+
 export interface CustomerFormModalState {
   customer?: Customer;
 }
