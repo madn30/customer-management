@@ -1,0 +1,12 @@
+<div class="banner" role="alert">
+  @if (message(); as errorMessage) {
+    <div class="banner__card">
+      <span class="banner__icon"><app-icon name="alert" /></span>
+      <p class="banner__message">{{ errorMessage }}</p>
+      <app-button text="Try again" icon="retry" (click)="retry.emit()" />
+      <button class="icon-button" type="button" aria-label="Dismiss" (click)="dismiss.emit()">
+        <app-icon name="close" />
+      </button>
+    </div>
+  }
+</div>

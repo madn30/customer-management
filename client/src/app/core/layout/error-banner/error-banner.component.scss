@@ -1,0 +1,42 @@
+@use 'abstracts' as *;
+
+:host {
+  display: contents;
+}
+
+.banner {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2;
+  display: grid;
+  justify-content: center;
+  padding: var(--space-md);
+  pointer-events: none;
+}
+
+.banner__card {
+  @include card;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-ms);
+  max-inline-size: 40rem;
+  padding: var(--space-ms) var(--space-md);
+  border-color: var(--color-danger-line);
+  box-shadow: var(--shadow-banner);
+  pointer-events: auto;
+}
+
+.banner__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-danger-tint);
+  color: var(--color-danger);
+}
+
+.banner__message {
+  color: var(--color-ink);
+}
