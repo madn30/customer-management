@@ -203,13 +203,13 @@ retry), the pure functions, the form through what the user sees, and one end-to-
 run of add → search → edit in a real browser with Playwright.
 
 ## AI usage
-- **Tool:** Claude Code.
+- **Tool:** an AI coding assistant.
 - **Used for:** setting up the project conventions, the review agents and a post-edit type-check hook (these
   tool files are not part of this repository), implementing the API and the Angular feature against those conventions,
   and checking the running app in a browser at desktop and phone widths.
 - **Changed or rejected:**
   - The first setup included a quiz/tutor agent and command. I removed them as out of scope.
-  - The design canvas I made with Claude included export, CSV import, bulk selection, pagination and extra
+  - The design canvas I made with the assistant included export, CSV import, bulk selection, pagination and extra
     navigation. I left them out of the build because nothing in the assignment or the API backs them.
   - Angular Material and a JSON-file store were on the table; I chose plain SCSS and in-memory data to keep the
     solution small and every line explainable.
