@@ -1,88 +1,56 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription, firstValueFrom } from 'rxjs';
+import { Injectable, computed, inject, linkedSignal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
-import { nextSort, toListView } from './customers.functions';
-import {
-  Customer,
-  CustomerInput,
-  CustomerSort,
-  CustomerSortField,
-  CustomersQuery,
-  SaveResult,
-  StatusCounts,
-  StatusFilter,
-} from './customers.model';
 import { toGlobalErrorMessage } from '../../../core/errors/error-messages';
-import { DEFAULT_SORT } from './customers.config';
+import { queryEngine } from '../../../core/services/query-engine';
+import { QUERY_PARAMS } from './customers.config';
+import { nextSort, toCustomersQuery, toListParams, toListView } from './customers.functions';
+import { CustomerInput, CustomerSortField, SaveResult, StatusFilter } from './customers.model';
 import { CustomersProxy } from './customers.proxy';
 
 @Injectable()
 export class CustomersState {
   private proxy = inject(CustomersProxy);
-  private destroyRef = inject(DestroyRef);
-  private listRequest: Subscription | undefined;
+  private engine = queryEngine(toListParams, (params) => this.proxy.list(toCustomersQuery(params)));
 
-  term = signal('');
-  searchTerm = computed(() => this.term().trim());
-  statusFilter = signal<StatusFilter>('all');
-  sort = signal<CustomerSort>(DEFAULT_SORT);
-  customers = signal<Customer[]>([]);
-  counts = signal<StatusCounts | undefined>(undefined);
-  total = signal(0);
-  loaded = signal(false);
-  listError = signal<string | null>(null);
-  private query = computed<CustomersQuery>(() => {
-    const statusFilter = this.statusFilter();
-    const sort = this.sort();
-    return {
-      q: this.searchTerm(),
-      sort: sort.field,
-      order: sort.order,
-      ...(statusFilter === 'all' ? {} : { status: statusFilter }),
-    };
+  term = linkedSignal<string, string>({
+    source: () => this.engine.query().term,
+    computation: (urlTerm, typed) => (typed?.value.trim() === urlTerm ? typed.value : urlTerm),
   });
-  view = computed(() => toListView(this.loaded(), this.customers().length, this.total()));
+  statusFilter = computed(() => this.engine.query().statusFilter);
+  sort = computed(() => this.engine.query().sort);
+  customers = computed(() => this.engine.result()?.items ?? []);
+  counts = computed(() => this.engine.result()?.counts);
+  view = computed(() => toListView(this.engine.result()));
+  listError = computed(() => {
+    const error = this.engine.error();
+    if (error === undefined) {
+      return null;
+    }
+    return toGlobalErrorMessage(error instanceof HttpErrorResponse ? error.status : undefined);
+  });
 
   list(): void {
-    this.listRequest?.unsubscribe();
-    this.listRequest = this.proxy
-      .list(this.query())
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (list) => {
-          this.listError.set(null);
-          this.customers.set(list.items);
-          this.counts.set(list.counts);
-          this.total.set(list.total);
-          this.loaded.set(true);
-        },
-        error: (error: unknown) => {
-          this.listError.set(toGlobalErrorMessage(error instanceof HttpErrorResponse ? error.status : undefined));
-        },
-      });
+    this.engine.reload();
+  }
+
+  dismissError(): void {
+    this.engine.error.set(undefined);
   }
 
   search(term: string): void {
-    const previous = this.searchTerm();
     this.term.set(term);
-    if (this.searchTerm() !== previous) {
-      this.list();
-    }
+    this.engine.set({ [QUERY_PARAMS.term]: term.trim() || null }, true);
   }
 
   filterBy(statusFilter: StatusFilter): void {
-    if (statusFilter === this.statusFilter()) {
-      return;
-    }
-    this.statusFilter.set(statusFilter);
-    this.list();
+    this.engine.set({ [QUERY_PARAMS.status]: statusFilter === 'all' ? null : statusFilter });
   }
 
   sortBy(field: CustomerSortField): void {
-    this.sort.update((current) => nextSort(current, field));
-    this.list();
+    const sort = nextSort(this.sort(), field);
+    this.engine.set({ [QUERY_PARAMS.sort]: sort.field, [QUERY_PARAMS.order]: sort.order });
   }
 
   async save(input: CustomerInput, id?: string): Promise<SaveResult> {
