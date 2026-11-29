@@ -1,0 +1,46 @@
+<table class="table">
+  <thead>
+    <tr>
+      @for (column of sortColumns; track column.field) {
+        @let sorted = column.field === sort().field;
+        <th
+          scope="col"
+          [class]="'table__head--' + column.field"
+          [attr.aria-sort]="sorted ? direction().ariaSort : 'none'"
+        >
+          <button class="table__sort" type="button" (click)="sortChange.emit(column.field)">
+            {{ column.header }}
+            <span class="table__arrow" aria-hidden="true">{{ sorted ? direction().arrow : '↕' }}</span>
+          </button>
+        </th>
+      }
+      <th scope="col" class="table__head--actions"><span class="visually-hidden">Actions</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (customer of customers(); track customer.id) {
+      <tr>
+        <td class="table__customer">
+          <span class="table__identity">
+            <button class="table__name" type="button" (click)="edit.emit(customer)">{{ customer.name }}</button>
+          </span>
+        </td>
+        <td class="table__email">{{ customer.email }}</td>
+        <td class="table__status">
+          <app-chip [label]="statusLabels[customer.status]" [tone]="customer.status" />
+        </td>
+        <td class="table__created">{{ customer.createdAt | date: 'mediumDate' }}</td>
+        <td class="table__actions">
+          <button
+            class="icon-button"
+            type="button"
+            [attr.aria-label]="'Edit ' + customer.name"
+            (click)="edit.emit(customer)"
+          >
+            <app-icon name="edit" />
+          </button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

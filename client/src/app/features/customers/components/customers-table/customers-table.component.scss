@@ -1,0 +1,205 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.table {
+  display: block;
+  inline-size: 100%;
+  border-collapse: collapse;
+
+  thead {
+    display: none;
+  }
+
+  tbody {
+    display: block;
+  }
+
+  tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name created'
+      'email status';
+    align-items: center;
+    gap: var(--space-xs) var(--space-ms);
+    padding: var(--space-ms) var(--space-md);
+    border-block-end: 1px solid var(--color-line-soft);
+  }
+
+  td {
+    padding: 0;
+  }
+
+  @include up(md) {
+    display: table;
+    table-layout: fixed;
+
+    thead {
+      display: table-header-group;
+      background: var(--color-surface-2);
+    }
+
+    tbody {
+      display: table-row-group;
+    }
+
+    tr {
+      position: static;
+      display: table-row;
+    }
+
+    th,
+    td {
+      padding: 0 var(--space-ms);
+      border-block-end: 1px solid var(--color-line-soft);
+      text-align: start;
+
+      &:first-child {
+        padding-inline-start: var(--space-md);
+      }
+
+      &:last-child {
+        padding-inline-end: var(--space-sm);
+      }
+    }
+
+    th {
+      block-size: 2.5rem;
+      border-block-end-color: var(--color-line);
+      color: var(--color-muted);
+      font-size: var(--font-size-xs);
+      font-weight: 500;
+    }
+
+    td {
+      block-size: 3.5rem;
+    }
+  }
+}
+
+.table__head--name {
+  inline-size: 32%;
+}
+
+.table__head--email {
+  inline-size: 34%;
+}
+
+.table__head--actions {
+  inline-size: 3.5rem;
+}
+
+.table__sort {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: var(--space-xs);
+  min-block-size: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.table__arrow {
+  color: var(--color-faint);
+}
+
+.table__customer {
+  display: contents;
+
+  @include up(md) {
+    display: table-cell;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+
+.table__identity {
+  grid-area: name;
+  display: grid;
+  min-inline-size: 0;
+  line-height: 1.3;
+
+  @include up(md) {
+    display: inline-grid;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+}
+
+.table__name {
+  @include truncate;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:hover {
+    color: var(--color-primary);
+  }
+
+  @include up(md) {
+    font-size: var(--font-size-md);
+
+    &::after {
+      content: none;
+    }
+  }
+}
+
+.table__email {
+  @include truncate;
+  grid-area: email;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+
+  @include up(md) {
+    color: var(--color-ink-2);
+    font-size: var(--font-size-md);
+  }
+}
+
+.table__status {
+  grid-area: status;
+  justify-self: end;
+}
+
+.table__created {
+  grid-area: created;
+  justify-self: end;
+  white-space: nowrap;
+  color: var(--color-subtle);
+  font-size: var(--font-size-xs);
+
+  @include up(md) {
+    color: var(--color-ink);
+    font-size: var(--font-size-md);
+  }
+}
+
+.table__actions {
+  display: none;
+
+  @include up(md) {
+    display: table-cell;
+    text-align: end;
+  }
+}
