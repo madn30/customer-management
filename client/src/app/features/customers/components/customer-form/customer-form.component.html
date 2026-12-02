@@ -1,4 +1,4 @@
-<form [formGroup]="state.form" (ngSubmit)="submit()" novalidate>
+<form [formGroup]="state.form" (ngSubmit)="state.submitForm(modal, { name: nameInput, email: emailInput })" novalidate>
   <app-modal #modal [heading]="state.formHeading()" [busy]="state.saving()" (closed)="state.closeForm()">
     <div class="customer-form__section">
       <div class="field">
@@ -14,7 +14,7 @@
           autocomplete="name"
           autofocus
           aria-required="true"
-          [attr.maxlength]="nameMaxLength"
+          [attr.maxlength]="state.nameMaxLength"
           [attr.aria-invalid]="state.fieldError(state.form.controls.name) !== null"
           [attr.aria-describedby]="state.fieldError(state.form.controls.name) ? 'customer-name-error' : null"
         />
@@ -35,7 +35,7 @@
           formControlName="email"
           autocomplete="email"
           aria-required="true"
-          [attr.maxlength]="emailMaxLength"
+          [attr.maxlength]="state.emailMaxLength"
           [attr.aria-invalid]="state.fieldError(state.form.controls.email) !== null"
           [attr.aria-describedby]="state.fieldError(state.form.controls.email) ? 'customer-email-error' : null"
         />
@@ -47,7 +47,7 @@
 
     <fieldset class="customer-form__section customer-form__choices">
       <legend class="customer-form__section-title">Account status</legend>
-      @for (option of statusOptions; track option.value) {
+      @for (option of state.statusOptions; track option.value) {
         <label class="choice" [class.choice--selected]="state.form.controls.status.value === option.value">
           <input class="choice__input" type="radio" formControlName="status" [value]="option.value" />
           <span class="choice__label">{{ option.label }}</span>

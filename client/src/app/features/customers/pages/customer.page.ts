@@ -6,7 +6,6 @@ import { SearchComponent } from '../../../shared/components/search/search.compon
 import { TabsComponent } from '../../../shared/components/tabs/tabs.component';
 import { CustomerFormComponent } from '../components/customer-form/customer-form.component';
 import { CustomersListComponent } from '../components/customers-list/customers-list.component';
-import { SEARCH_DEBOUNCE_MS, SEARCH_MAX_LENGTH } from '../services/customers.config';
 import { CustomersState } from '../services/customers.state';
 
 @Component({
@@ -25,6 +24,4 @@ import { CustomersState } from '../services/customers.state';
 })
 export class CustomerPage {
   protected state = inject(CustomersState);
-  protected searchMaxLength = SEARCH_MAX_LENGTH;
-  protected searchDebounceMs = SEARCH_DEBOUNCE_MS;
 }

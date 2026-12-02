@@ -16,8 +16,8 @@
     <app-search
       label="Search customers"
       placeholder="Search name or email…"
-      [maxLength]="searchMaxLength"
-      [debounceMs]="searchDebounceMs"
+      [maxLength]="state.searchMaxLength"
+      [debounceMs]="state.searchDebounceMs"
       [value]="state.term()"
       (valueChange)="state.search($event)"
     />
