@@ -1,5 +1,5 @@
-<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <app-modal #modal [heading]="heading()" [busy]="saving()" (closed)="closed.emit()">
+<form [formGroup]="state.form" (ngSubmit)="state.submitForm(modal, { name: nameInput, email: emailInput })" novalidate>
+  <app-modal #modal [heading]="state.formHeading()" [busy]="state.saving()" (closed)="state.closeForm()">
     <div class="customer-form__section">
       <div class="field">
         <label class="field__label" for="customer-name">
@@ -14,11 +14,11 @@
           autocomplete="name"
           autofocus
           aria-required="true"
-          [attr.maxlength]="nameMaxLength"
-          [attr.aria-invalid]="errorMessage(form.controls.name) !== null"
-          [attr.aria-describedby]="errorMessage(form.controls.name) ? 'customer-name-error' : null"
+          [attr.maxlength]="state.nameMaxLength"
+          [attr.aria-invalid]="state.fieldError(state.form.controls.name) !== null"
+          [attr.aria-describedby]="state.fieldError(state.form.controls.name) ? 'customer-name-error' : null"
         />
-        @if (errorMessage(form.controls.name); as error) {
+        @if (state.fieldError(state.form.controls.name); as error) {
           <span id="customer-name-error" class="field__error">{{ error }}</span>
         }
       </div>
@@ -35,11 +35,11 @@
           formControlName="email"
           autocomplete="email"
           aria-required="true"
-          [attr.maxlength]="emailMaxLength"
-          [attr.aria-invalid]="errorMessage(form.controls.email) !== null"
-          [attr.aria-describedby]="errorMessage(form.controls.email) ? 'customer-email-error' : null"
+          [attr.maxlength]="state.emailMaxLength"
+          [attr.aria-invalid]="state.fieldError(state.form.controls.email) !== null"
+          [attr.aria-describedby]="state.fieldError(state.form.controls.email) ? 'customer-email-error' : null"
         />
-        @if (errorMessage(form.controls.email); as error) {
+        @if (state.fieldError(state.form.controls.email); as error) {
           <span id="customer-email-error" class="field__error">{{ error }}</span>
         }
       </div>
@@ -47,21 +47,31 @@
 
     <fieldset class="customer-form__section customer-form__choices">
       <legend class="customer-form__section-title">Account status</legend>
-      @for (option of statusOptions; track option.value) {
-        <label class="choice" [class.choice--selected]="form.controls.status.value === option.value">
+      @for (option of state.statusOptions; track option.value) {
+        <label class="choice" [class.choice--selected]="state.form.controls.status.value === option.value">
           <input class="choice__input" type="radio" formControlName="status" [value]="option.value" />
           <span class="choice__label">{{ option.label }}</span>
         </label>
       }
     </fieldset>
 
-    @if (submitError(); as message) {
+    @if (state.submitError(); as message) {
       <p class="field__error" role="alert">{{ message }}</p>
     }
 
     <ng-container ngProjectAs="[modalFooter]">
-      <app-button text="Cancel" [disabled]="saving()" (mousedown)="$event.preventDefault()" (click)="modal.close()" />
-      <app-button variant="primary" type="submit" [text]="saving() ? 'Saving…' : saveLabel()" [disabled]="saving()" />
+      <app-button
+        text="Cancel"
+        [disabled]="state.saving()"
+        (mousedown)="$event.preventDefault()"
+        (click)="modal.close()"
+      />
+      <app-button
+        variant="primary"
+        type="submit"
+        [text]="state.saving() ? 'Saving…' : state.saveLabel()"
+        [disabled]="state.saving()"
+      />
     </ng-container>
   </app-modal>
 </form>
