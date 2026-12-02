@@ -6,11 +6,11 @@
       icon="plus"
       variant="primary"
       [iconOnlyOnMobile]="true"
-      (click)="customerFormModal.set({})"
+      (click)="state.openForm()"
     />
   </header>
 
-  <app-tabs label="Filter by status" [tabs]="tabs()" (selectTab)="state.filterBy($event)" />
+  <app-tabs label="Filter by status" [tabs]="state.tabs()" (selectTab)="state.filterBy($event)" />
 
   <div class="customer-page__toolbar">
     <app-search
@@ -23,11 +23,11 @@
     />
   </div>
 
-  <app-customers-list (add)="customerFormModal.set({})" (edit)="customerFormModal.set({ customer: $event })" />
+  <app-customers-list />
 </section>
 
 <app-error-banner [message]="state.listError()" (retry)="state.list()" (dismiss)="state.dismissError()" />
 
-@if (customerFormModal(); as modal) {
-  <app-customer-form [customer]="modal.customer" (closed)="customerFormModal.set(null)" />
+@if (state.formModal()) {
+  <app-customer-form />
 }

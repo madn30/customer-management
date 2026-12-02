@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { ErrorBannerComponent } from '../../../core/layout/error-banner/error-banner.component';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
@@ -7,8 +7,6 @@ import { TabsComponent } from '../../../shared/components/tabs/tabs.component';
 import { CustomerFormComponent } from '../components/customer-form/customer-form.component';
 import { CustomersListComponent } from '../components/customers-list/customers-list.component';
 import { SEARCH_DEBOUNCE_MS, SEARCH_MAX_LENGTH } from '../services/customers.config';
-import { toFilterTabs } from '../services/customers.functions';
-import { CustomerFormModalState } from '../services/customers.model';
 import { CustomersState } from '../services/customers.state';
 
 @Component({
@@ -29,7 +27,4 @@ export class CustomerPage {
   protected state = inject(CustomersState);
   protected searchMaxLength = SEARCH_MAX_LENGTH;
   protected searchDebounceMs = SEARCH_DEBOUNCE_MS;
-  protected customerFormModal = signal<CustomerFormModalState | null>(null);
-
-  protected tabs = computed(() => toFilterTabs(this.state.counts(), this.state.statusFilter()));
 }

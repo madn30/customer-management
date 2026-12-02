@@ -1,6 +1,6 @@
 @if (state.view() === 'empty') {
   <app-empty-state icon="user-plus" heading="No customers yet" text="Create your first customer record to see it here.">
-    <app-button text="New customer" icon="plus" variant="primary" (click)="add.emit()" />
+    <app-button text="New customer" icon="plus" variant="primary" (click)="state.openForm()" />
   </app-empty-state>
 } @else if (state.view() === 'no-results') {
   <app-empty-state heading="No matching customers" text="Try another search or status." />
@@ -10,6 +10,6 @@
     [customers]="state.customers()"
     [sort]="state.sort()"
     (sortChange)="state.sortBy($event)"
-    (edit)="edit.emit($event)"
+    (edit)="state.openForm($event)"
   />
 }

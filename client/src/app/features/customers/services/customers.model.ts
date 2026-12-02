@@ -58,5 +58,9 @@ export interface CustomerFormModalState {
   customer?: Customer;
 }
 
-export type SaveResult =
-  { ok: true } | { ok: false; reason: 'email_taken' } | { ok: false; reason: 'failed'; message: string };
+export type CustomerFormField = 'name' | 'email';
+
+export interface SubmitResult {
+  ok: boolean;
+  invalidField?: CustomerFormField;
+}

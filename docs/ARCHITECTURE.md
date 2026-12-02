@@ -46,7 +46,7 @@ src/app/
     components/customer-form/    the add and edit form, shown in the shared modal
     services/                 everything of the feature that is not a component:
       customers.proxy.ts        HTTP
-      customers.state.ts        signals computed from the query engine, and the actions
+      customers.state.ts        signals computed from the query engine, the add/edit form, and the actions
       customers.config.ts       sortable columns and feature constants
       customers.model.ts        every type: the API types and the UI types; no values
       customers.functions.ts    pure functions
@@ -54,8 +54,11 @@ src/app/
     index.ts
 ```
 
-Add and edit are not routes. The customer page holds a `customerFormModal` signal (empty for a new customer, or the customer
-to edit) and renders `<app-customer-form>` while it is set, so the feature has one route and no nested router outlet.
+Add and edit are not routes. `CustomersState` holds a `formModal` signal (empty for a new customer, or the customer
+to edit) and the customer page renders `<app-customer-form>` while it is set, so the feature has one route and no nested
+router outlet. The state also holds the form itself: the typed form group and its validators, `saving`, `submitError`,
+and `openForm()`, `closeForm()` and `submitForm()`. The form component only binds to them; after `submitForm()` it does
+the two things that need the DOM: it closes the modal, or focuses the field the state names as invalid.
 The form is shown in `<app-modal>` from `shared/`, a native `<dialog>` opened with `showModal()`: the browser traps
 focus, closes on Escape and returns focus to the opener. A click on the backdrop closes it only when the press also
 started on the backdrop, so selecting text and releasing outside keeps it open. While its `busy` input is true (the
